@@ -498,12 +498,10 @@ html, body { height: 100%; font-family: 'Instrument Sans', sans-serif; overflow-
   </div>
 </div>
 
-<!-- ══════════════════════════════
-     NOTES PAGE
-══════════════════════════════ -->
+
 <div class="page hidden" id="notesPage">
 
-  <!-- Navbar -->
+
   <nav class="nv">
     <div class="nv-inner">
       <a class="nv-logo" href="#"><span class="ldot"></span> NoteVault</a>
@@ -617,14 +615,10 @@ html, body { height: 100%; font-family: 'Instrument Sans', sans-serif; overflow-
   </div>
 </div>
 
-<!-- Toast tray -->
+
 <div class="toast-tray" id="toastTray"></div>
 
-<!-- ══════════════════════════════
-     JAVASCRIPT
-══════════════════════════════ -->
-<script>
-// ── CONSTANTS & STATE
+
 const K_USERS   = 'nv_users_v2';
 const K_SESSION = 'nv_session_v2';
 const K_NOTES   = 'nv_notes_v2';
@@ -635,14 +629,12 @@ let selFile     = null;
 let activeSub   = 'All';
 let dropOpen    = false;
 
-// ── UID GENERATION
 function genUID() {
   const h = () => Math.random().toString(16).slice(2,6).toUpperCase();
   return `NV-${h()}-${h()}-${h()}`;
 }
 let pendingUID = genUID();
 
-// ── STORAGE
 const loadUsers  = () => { try{ return JSON.parse(localStorage.getItem(K_USERS))||[]; }catch{ return []; } };
 const saveUsers  = u  => localStorage.setItem(K_USERS, JSON.stringify(u));
 const loadNotes  = () => { try{ return JSON.parse(localStorage.getItem(K_NOTES))||[]; }catch{ return []; } };
@@ -670,7 +662,6 @@ const loadSession = () => { try{ return JSON.parse(sessionStorage.getItem(K_SESS
   seedIfEmpty();
 })();
 
-// ── PAGE TRANSITIONS
 function showAuth() {
   const auth  = document.getElementById('authPage');
   const notes = document.getElementById('notesPage');
@@ -715,7 +706,6 @@ function afterEnterNotes() {
   renderCards();
 }
 
-// ── AUTH TAB
 function switchTab(m) {
   const tr = document.getElementById('tabRow');
   const lf = document.getElementById('loginForm');
@@ -734,14 +724,12 @@ function switchTab(m) {
   }
 }
 
-// ── VALIDATION HELPERS
 const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const isUname = v => /^[a-zA-Z0-9_]{3,24}$/.test(v);
 function showE(id,show){ const e=document.getElementById(id); if(e) e.classList.toggle('show',show); }
 function markE(id,e){ const el=document.getElementById(id); if(el) el.classList.toggle('err',e); }
 function clearErrs(){ document.querySelectorAll('.emsg').forEach(e=>e.classList.remove('show')); document.querySelectorAll('.fi').forEach(e=>e.classList.remove('err')); }
 
-// ── PASSWORD STRENGTH
 function chkStrength(v) {
   const w = document.getElementById('pwWrap');
   const f = document.getElementById('pwFill');
@@ -756,7 +744,6 @@ function chkStrength(v) {
   f.style.width=lv.p; f.style.background=lv.c; l.textContent=lv.t; l.style.color=lv.c;
 }
 
-// ── TOGGLE PW
 function togglePw(id,btn){
   const inp=document.getElementById(id);
   const hide=inp.type==='password';
@@ -764,10 +751,8 @@ function togglePw(id,btn){
   btn.innerHTML=hide?'<i class="bi bi-eye-slash"></i>':'<i class="bi bi-eye"></i>';
 }
 
-// ── COPY UID
 function copyUID(){ navigator.clipboard.writeText(pendingUID).catch(()=>{}); const b=document.querySelector('.copy-btn'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy',1500); }
 
-// ── LOGIN
 function doLogin() {
   clearErrs();
   const email = document.getElementById('lEmail').value.trim();
@@ -792,7 +777,6 @@ function doLogin() {
   }, 1100);
 }
 
-// ── SIGNUP
 function doSignup() {
   clearErrs();
   const name = document.getElementById('sName').value.trim();
@@ -821,7 +805,6 @@ function doSignup() {
   }, 1400);
 }
 
-// ── LOGOUT
 function doLogout() {
   clearSession();
   currentUser = null;
@@ -833,7 +816,6 @@ function doLogout() {
   toast('Signed out successfully.');
 }
 
-// ── USER DROPDOWN
 function toggleDrop() {
   const d = document.getElementById('uDrop');
   dropOpen = !dropOpen;
@@ -853,7 +835,6 @@ function copyUIDNotes() {
   dropOpen = false;
 }
 
-// ── BTN LOADING STATE
 function setBtnLoading(btnId, txtId, spinId, loading) {
   const btn=document.getElementById(btnId);
   const txt=document.getElementById(txtId);
@@ -861,19 +842,15 @@ function setBtnLoading(btnId, txtId, spinId, loading) {
   btn.disabled=loading; sp.style.display=loading?'block':'none'; txt.style.display=loading?'none':'inline';
 }
 
-// ── SUBJECT COLORS
 const sColors = { 'Mathematics':'sc-math','Physics':'sc-phys','Chemistry':'sc-chem','Biology':'sc-bio','Computer Science':'sc-cs','History':'sc-hist','Literature':'sc-lit','Economics':'sc-econ','Engineering':'sc-eng','Psychology':'sc-psy','Other':'sc-other' };
 const sAccent = { 'Mathematics':'#2D6A4F','Physics':'#0369A1','Chemistry':'#6D28D9','Biology':'#047857','Computer Science':'#0E7490','History':'#B45309','Literature':'#9D174D','Economics':'#1D4ED8','Engineering':'#B91C1C','Psychology':'#7C3AED','Other':'#64748B' };
 const getTag  = s => sColors[s]||'sc-other';
 const getAcc  = s => sAccent[s]||'#2D6A4F';
-
-// ── FILE UTILS
 const extClass = n => { if(!n) return 'other'; const e=n.split('.').pop().toLowerCase(); if(e==='pdf') return 'pdf'; if(['doc','docx'].includes(e)) return 'doc'; if(['md','markdown'].includes(e)) return 'md'; if(['ppt','pptx'].includes(e)) return 'ppt'; return 'other'; };
 const extLabel = n => n ? n.split('.').pop().toUpperCase() : 'FILE';
 const fmtSize  = b => { if(!b) return ''; if(b<1024) return b+'B'; if(b<1048576) return (b/1024).toFixed(0)+'KB'; return (b/1048576).toFixed(1)+'MB'; };
 const esc      = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-// ── RENDER PILLS
 function renderPills() {
   const subjects = ['All',...new Set(notes.map(n=>n.subject).filter(Boolean))].sort((a,b)=>a==='All'?-1:b==='All'?1:a.localeCompare(b));
   const bar = document.getElementById('fbar');
@@ -887,7 +864,6 @@ function renderPills() {
   });
 }
 
-// ── RENDER CARDS
 function renderCards() {
   const q = document.getElementById('searchInp').value.toLowerCase().trim();
   const sort = document.getElementById('sortSel').value;
@@ -942,7 +918,7 @@ function renderCards() {
     </div>`).join('');
 }
 
-// ── VIEW / DL / DELETE
+
 function viewN(id){ const n=notes.find(x=>x.id===id); if(!n||!n.blobUrl){toast('Re-upload to view.','bad');return;} window.open(n.blobUrl,'_blank'); }
 function dlN(id)  { const n=notes.find(x=>x.id===id); if(!n||!n.blobUrl){toast('Re-upload to download.','bad');return;} const a=document.createElement('a');a.href=n.blobUrl;a.download=n.fileName||'note';a.click();toast('Download started!','ok'); }
 function delN(id) {
@@ -951,7 +927,7 @@ function delN(id) {
   notes=notes.filter(x=>x.id!==id); saveNotes(); renderPills(); renderCards(); toast('Note deleted.');
 }
 
-// ── MODAL
+
 function openModal() {
   document.getElementById('mTitle').value=''; document.getElementById('mSubj').value='';
   document.getElementById('mDesc').value=''; document.getElementById('mTitleC').textContent='0'; document.getElementById('mDescC').textContent='0';
@@ -962,7 +938,6 @@ function openModal() {
 function closeModal(){ document.getElementById('mOverlay').classList.remove('show'); }
 function maybeCloseModal(e){ if(e.target===document.getElementById('mOverlay')) closeModal(); }
 
-// Drag events
 const dz = document.getElementById('mDrop');
 dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('drag'); });
 dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
@@ -994,7 +969,7 @@ function submitNote() {
   }, 900);
 }
 
-// ── TOAST
+
 function toast(msg, type='') {
   const tray=document.getElementById('toastTray');
   const t=document.createElement('div');
@@ -1005,7 +980,7 @@ function toast(msg, type='') {
   setTimeout(()=>{ t.style.animation='toastIn .3s ease reverse forwards'; setTimeout(()=>t.remove(),300); }, 3200);
 }
 
-// ── SEED DATA
+
 function seedIfEmpty() {
   if(notes.length>0) return;
   const seeds=[
